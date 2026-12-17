@@ -1,0 +1,31 @@
+(()=>{
+const $=id=>document.getElementById(id), holesBox=$('holes');let holes=[];
+const moleSVG=(gold=false)=>`<svg viewBox="0 0 120 125" role="img" aria-label="Tikus tanah berbulu">
+<defs><radialGradient id="fur${gold?'g':'b'}" cx="38%" cy="25%" r="75%"><stop stop-color="${gold?'#f7d18a':'#c99a72'}"/><stop offset=".55" stop-color="${gold?'#bb8548':'#916348'}"/><stop offset="1" stop-color="${gold?'#704421':'#563321'}"/></radialGradient><radialGradient id="muzzle${gold?'g':'b'}"><stop stop-color="#f4c4a5"/><stop offset="1" stop-color="#bb8170"/></radialGradient></defs>
+<path d="M14 120 Q4 85 12 48 Q18 12 60 9 Q103 12 108 48 Q116 86 106 120Z" fill="url(#fur${gold?'g':'b'})" stroke="#57331f" stroke-width="2"/>
+<path class="fur" d="M20 40l-8-7m18-8-5-11m20 5-2-12m25 10 4-12m19 20 8-9m-74 51-13-3m18 17-13 4m67-17 13-4m-18 20 13 5m-56 13-7 8m40-8 8 8"/>
+<ellipse cx="37" cy="55" rx="8" ry="10" class="eye"/><ellipse cx="83" cy="55" rx="8" ry="10" class="eye"/><circle cx="39" cy="52" r="2.8" class="glint"/><circle cx="85" cy="52" r="2.8" class="glint"/>
+<ellipse cx="60" cy="78" rx="29" ry="20" fill="url(#muzzle${gold?'g':'b'})"/><ellipse cx="60" cy="69" rx="9" ry="6" class="snout"/>
+<path d="M47 82 Q60 101 73 82" fill="#54271e"/><path d="M53 85v11h7V86m3 0v10h7V84" class="tooth"/>
+<path d="M32 78l-20-4m20 10-21 5m77-11 20-4m-20 10 21 5" fill="none" stroke="#f2ddc5" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M20 112q-8 7-2 13h24l4-9m50-4q8 7 2 13H74l-4-9" fill="#a66f50" stroke="#563321" stroke-width="2"/>
+</svg>`;
+for(let i=0;i<9;i++){const b=document.createElement('button');b.className='hole';b.setAttribute('aria-label','Lubang '+(i+1));b.innerHTML='<span class="ring"></span><span class="mole"></span>';holesBox.appendChild(b);holes.push(b)}
+let score=0,time=60,lives=3,best=0,level=1,combo=0,running=false,active=-1,kind='',spawnTimer,hideTimer,clockTimer,last=-1,locked=false,soundOn=true,audio;
+try{best=+(localStorage.getItem('paluDeluxeBest')||0)}catch(e){}
+function beep(f=230,d=.07,type='sine'){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!audio)audio=new C;if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function update(){$('score').textContent=score;$('time').textContent=time;$('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('best').textContent=best;$('level').textContent='LEVEL '+level;$('timebar').style.width=(time/60*100)+'%';if(score>best){best=score;try{localStorage.setItem('paluDeluxeBest',best)}catch(e){}$('best').textContent=best}}
+function say(t){$('message').textContent=t}
+function clearActive(){if(active>=0)holes[active].classList.remove('up','hit');active=-1;kind=''}
+function timers(){clearTimeout(spawnTimer);clearTimeout(hideTimer);clearInterval(clockTimer)}
+function overlay(title,desc,btn){$('dialogTitle').textContent=title;$('dialogText').textContent=desc;$('play').textContent=btn;$('overlay').classList.remove('hidden')}
+function finish(){running=false;timers();clearActive();$('start').textContent='↻ MAIN LAGI';say('🏁 Permainan selesai! Skor: '+score);overlay('WAKTU HABIS!',`Skor kamu ${score}. Rekor terbaik ${best}. Ayo coba pecahkan rekor!`,'MAIN LAGI')}
+function spawn(){if(!running)return;clearActive();let i=Math.floor(Math.random()*9);if(i===last)i=(i+1+Math.floor(Math.random()*7))%9;last=i;let r=Math.random();kind=r<.12?'gold':r<.18?'bomb':'normal';active=i;let mole=holes[i].querySelector('.mole');mole.innerHTML=kind==='bomb'?'💣':moleSVG(kind==='gold');holes[i].classList.add('up');let duration=Math.max(520,1050-(level-1)*55);hideTimer=setTimeout(()=>{if(active===i){holes[i].classList.remove('up');active=-1;combo=0}},duration);spawnTimer=setTimeout(spawn,Math.max(440,850-(level-1)*45))}
+function start(){timers();clearActive();score=0;time=60;lives=3;level=1;combo=0;running=true;locked=false;update();$('overlay').classList.add('hidden');$('start').textContent='▶ SEDANG BERMAIN';say('GO! Pukul tikus tanahnya!');beep(520,.1);spawn();clockTimer=setInterval(()=>{if(!running)return;time--;let lv=1+Math.floor(score/100);if(lv>level){level=lv;say('🔥 LEVEL '+level+'! Tikus makin cepat!');beep(680,.1,'triangle')}update();if(time<=0)finish()},1000)}
+function pop(h,t){let el=document.createElement('span');el.className='float';el.textContent=t;let r=h.getBoundingClientRect(),s=$('scene').getBoundingClientRect();el.style.left=(r.left-s.left+r.width/2-14)+'px';el.style.top=(r.top-s.top+8)+'px';$('scene').appendChild(el);setTimeout(()=>el.remove(),600)}
+function hit(i){if(!running||locked||i!==active)return;locked=true;clearTimeout(hideTimer);let h=holes[i],k=kind;h.classList.add('hit');h.classList.remove('up');if(k==='bomb'){lives--;combo=0;say('💥 Aduh! Itu bom! Nyawa berkurang.');pop(h,'💥');beep(100,.2,'sawtooth')}else{let p=k==='gold'?30:10;score+=p;combo++;if(combo>=3)score+=5;say(k==='gold'?'🌟 Tikus emas! +30 poin!':'BONK! +10 poin!'+(combo>=3?' 🔥 COMBO x'+combo:''));pop(h,k==='gold'?'+30 ✨':'+'+p);beep(k==='gold'?720:260,.08,k==='gold'?'triangle':'square')}h.querySelector('.mole').innerHTML=k==='bomb'?'💥':'😵';active=-1;update();setTimeout(()=>{h.classList.remove('hit');h.querySelector('.mole').innerHTML='';locked=false;if(lives<=0)finish()},160)}
+holes.forEach((h,i)=>h.addEventListener('pointerdown',e=>{e.preventDefault();hit(i)},{passive:false}));
+$('play').addEventListener('click',start);$('start').addEventListener('click',()=>{if(!running)start()});$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 SUARA':'🔇 BISU';if(soundOn)beep(500,.08)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){running=false;timers();clearActive();say('Game dijeda saat aplikasi ditinggalkan.');$('start').textContent='▶ LANJUTKAN';overlay('DIJEDA','Permainan dijeda agar tidak berjalan di latar belakang.','LANJUTKAN')}});
+update();overlay('Ayo main!','Tikus tanah berbulu muncul dari lubang. Pukul secepat mungkin, incar tikus emas, hindari bom!','MULAI MAIN');
+})();

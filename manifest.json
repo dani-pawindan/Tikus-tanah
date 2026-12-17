@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "PALU-PALUAN Deluxe",
+  "short_name": "Palu-Paluan",
+  "description": "Game pukul tikus tanah arcade yang bisa dimainkan offline.",
+  "lang": "id-ID",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#13281f",
+  "theme_color": "#18352a",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
