@@ -4,7 +4,8 @@ const APP_FILES = [
   "./index.html",
   "./manifest.json",
   "./app.js",
-  "./icons/icon.svg"
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
 ];
 
 self.addEventListener("install", event => {
